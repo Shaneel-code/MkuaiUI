@@ -1,4 +1,5 @@
 dist/** linguist-generated=true
+assets/**/*.png binary
 dist/fonts/*.woff2 binary
 dist/images/** binary
 dist/*.css -diff
