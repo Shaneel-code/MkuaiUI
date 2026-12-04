@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: 构建与文档同步
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 类名、令牌与资源闭环
+        run: npm run check
+      - name: 站点文档区需与 Markdown 一致
+        run: node scripts/docs-build.mjs --check
+      - name: 构建发行物与文档站
+        run: npm run build
+      - name: 发行包内容检查
+        run: |
+          node -e "
+          const { execSync } = require('node:child_process');
+          const pack = JSON.parse(execSync('npm pack --dry-run --json', { encoding: 'utf8' }))[0];
+          const stray = pack.files.filter((f) => f.path.startsWith('build/') || /\.(html|svg|jpe?g|png)$/i.test(f.path));
+          if (stray.length) {
+            console.error('发行包混入站点资源：', stray.map((f) => f.path).join(', '));
+            process.exit(1);
+          }
+          console.log('发行包文件数', pack.files.length);
+          "

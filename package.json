@@ -1,0 +1,47 @@
+{
+  "name": "mkuai-ui",
+  "version": "1.0.0",
+  "description": "像素风 Web 组件库：纯 CSS 与原生 JavaScript，零依赖、零构建运行",
+  "keywords": [
+    "css",
+    "ui",
+    "pixel",
+    "components",
+    "design-system"
+  ],
+  "license": "MIT",
+  "private": true,
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "style": "./dist/mkui.css",
+      "default": "./dist/mkui.js"
+    },
+    "./mkui.css": "./dist/mkui.css",
+    "./mkui.js": "./dist/mkui.js",
+    "./source.css": "./src/styles/mkui.css",
+    "./source.js": "./src/scripts/mkui.js",
+    "./fonts/*": "./dist/fonts/*"
+  },
+  "sideEffects": [
+    "./dist/mkui.js"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:lib": "node scripts/build.mjs lib",
+    "build:site": "node scripts/build.mjs site",
+    "check": "node scripts/check-ui.mjs && node scripts/check-tokens.mjs src/styles/mkui.css",
+    "docs": "node scripts/docs-build.mjs && node scripts/docs-index.mjs",
+    "icons": "node scripts/build-icons.mjs",
+    "fonts": "node scripts/subset-fonts.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "fonteditor-core": "^2.6.3",
+    "subset-font": "^2.9.0",
+    "wawoff2": "^2.0.1"
+  }
+}

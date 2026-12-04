@@ -1,0 +1,6 @@
+dist/** linguist-generated=true
+dist/fonts/*.woff2 binary
+dist/images/** binary
+dist/*.css -diff
+dist/*.js -diff
+dist/*.mjs -diff

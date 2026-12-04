@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="mk-root">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>404 · 页面未找到 — MkuaiUI</title>
+<meta name="description" content="请求的地址不在当前站点内；可返回主页浏览组件文档，或在洞穴挖掘彩蛋中采集方块。">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v={{version}}">
+<link rel="stylesheet" href="../src/styles/mkui.css?v={{version}}">
+<style>
+  /* 页面专属结构：排版、色彩与组件令牌复用样式表，此处只写 404 页布局与场景 */
+
+  .nf-scene-section {
+    --nf-width: 920px;
+    --nf-sky-top: #a9d8ec;
+    --nf-sky-bottom: #e6f2e4;
+    --nf-grass: #4f9e46;
+    position: relative;
+    overflow: hidden;
+    background:
+      linear-gradient(to bottom, var(--nf-sky-top) 0%, var(--nf-sky-bottom) 78%, var(--nf-grass) 78%, var(--nf-grass) 100%);
+    padding: var(--mk-s6) var(--mk-s5) var(--mk-s6);
+  }
+  .mk-theme-dark .nf-scene-section {
+    --nf-sky-top: #16283a;
+    --nf-sky-bottom: #20343a;
+    --nf-grass: #2f5a2c;
+  }
+
+  /* 场景装饰：太阳、像素云，均为纯 CSS 像素块 */
+  .nf-sun {
+    position: absolute;
+    top: 32px;
+    right: 10%;
+    width: 48px;
+    height: 48px;
+    background: #f2c14e;
+    box-shadow: inset -8px -8px 0 rgba(0, 0, 0, 0.18), inset 8px 8px 0 rgba(255, 255, 255, 0.28);
+    image-rendering: pixelated;
+  }
+  .nf-cloud {
+    position: absolute;
+    height: 16px;
+    background: rgba(255, 255, 255, 0.9);
+    image-rendering: pixelated;
+  }
+  .nf-cloud::before,
+  .nf-cloud::after {
+    content: "";
+    position: absolute;
+    background: inherit;
+  }
+  .nf-cloud--1 { top: 48px; right: 30%; left: auto; width: 84px; }
+  .nf-cloud--1::before { top: -12px; left: 16px; width: 42px; height: 12px; }
+  .nf-cloud--1::after { top: -7px; right: 12px; width: 26px; height: 7px; }
+  .nf-cloud--2 { top: 104px; right: 16%; left: auto; width: 64px; opacity: 0.75; }
+  .nf-cloud--2::before { top: -10px; left: 12px; width: 32px; height: 10px; }
+
+  .nf-inner {
+    position: relative;
+    z-index: 1;
+    max-width: var(--nf-width);
+    margin: 0 auto;
+  }
+
+  .nf-code {
+    margin: 0 0 var(--mk-s3);
+    font-family: var(--mk-font-display);
+    font-size: clamp(56px, 10vw, 84px);
+    line-height: 1.02;
+    letter-spacing: var(--mk-tracking);
+    color: var(--mk-ink);
+    text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+  }
+  .nf-code span { color: var(--mk-primary); }
+
+  .nf-scene-section .mk-lead {
+    max-width: 52ch;
+    margin: 0 0 var(--mk-s4);
+    color: var(--mk-ink-2);
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+  }
+
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mk-s3);
+  }
+
+  /* 游戏卡片：上移嵌入草地场景，内容栏居中收窄 */
+  .nf-game-wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: var(--mk-s5) var(--mk-s5) var(--mk-s7);
+  }
+  .nf-game {
+    display: flex;
+    flex-direction: column;
+    padding: var(--mk-s4);
+    border: 2px solid var(--mk-line);
+    background: var(--mk-surface);
+    box-shadow: var(--mk-bevel-panel);
+  }
+
+  .nf-game-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--mk-s3);
+    margin-bottom: var(--mk-s4);
+    padding-bottom: var(--mk-s3);
+    border-bottom: 1px solid var(--mk-line-3);
+  }
+  .nf-game-title {
+    display: flex;
+    align-items: center;
+    gap: var(--mk-s2);
+    font-family: var(--mk-font-display);
+    font-size: var(--mk-fs-h5);
+    color: var(--mk-ink);
+  }
+  .nf-rank {
+    font-family: var(--mk-font-display);
+    font-size: var(--mk-fs-xs);
+    color: var(--mk-gold-3);
+    border: 2px solid var(--mk-gold-3);
+    padding: 1px 8px;
+  }
+
+  .nf-hud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mk-s3);
+    font-family: var(--mk-font-display);
+    font-size: var(--mk-fs-sm);
+  }
+  .nf-meter { color: var(--mk-ink-2); }
+  .nf-meter b { color: var(--mk-blue-1); font-weight: var(--mk-weight); }
+
+  /* 方块棋盘：限宽居中，方块保持固定尺寸不被拉伸 */
+  .nf-board {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto var(--mk-s3);
+  }
+  .nf-block {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    padding: 0;
+    border: 2px solid var(--mk-line);
+    background: var(--mk-surface-2);
+    cursor: pointer;
+    image-rendering: pixelated;
+    transition: transform var(--mk-dur) var(--mk-ease);
+  }
+  .nf-block svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+  .nf-block:hover:not(:disabled) { transform: translateY(-3px); }
+  .nf-block:focus-visible { outline: 2px solid var(--mk-gold-3); outline-offset: 2px; }
+  .nf-block--empty { background: var(--mk-palette-5); border-style: dashed; }
+  .nf-block.is-mining { animation: nf-shake 0.18s steps(2) 2; filter: grayscale(0.6); }
+
+  @keyframes nf-shake {
+    25% { transform: translate(-2px, 1px); }
+    75% { transform: translate(2px, -1px); }
+  }
+
+  .nf-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    background: var(--mk-overlay);
+  }
+  .nf-overlay[hidden] { display: none; }
+  .nf-overlay__panel {
+    max-width: 300px;
+    padding: var(--mk-s4) var(--mk-s5);
+    text-align: center;
+    border: 2px solid var(--mk-line);
+    background: var(--mk-tip-bg);
+    color: var(--mk-tip-ink);
+    box-shadow: var(--mk-shadow);
+  }
+  .nf-overlay__panel strong {
+    display: block;
+    margin-bottom: var(--mk-s2);
+    font-family: var(--mk-font-display);
+    font-size: var(--mk-fs-h5);
+  }
+  .nf-overlay__panel p { margin: 0 0 var(--mk-s3); color: var(--mk-tip-lore); font-size: var(--mk-fs-xs); }
+
+  .nf-board-stage { position: relative; }
+
+  .nf-game-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mk-s3);
+    flex-wrap: wrap;
+  }
+  .nf-status {
+    font-family: var(--mk-font-display);
+    font-size: var(--mk-fs-xs);
+    color: var(--mk-ink-2);
+    min-height: 1.5em;
+  }
+  .nf-status.is-boom { color: var(--mk-danger); }
+  .nf-hint {
+    margin: var(--mk-s3) 0 0;
+    color: var(--mk-ink-2);
+    font-size: var(--mk-fs-xs);
+    line-height: var(--mk-line-body);
+  }
+  .nf-hint kbd { margin: 0 2px; }
+
+  @media (max-width: 860px) {
+    .nf-board { grid-template-columns: repeat(4, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .nf-board { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nf-block.is-mining { animation: none; }
+    .nf-block:hover:not(:disabled) { transform: none; }
+  }
+</style>
+</head>
+<body class="mk-root">
+
+<header class="mk-appbar">
+  <div class="mk-appbar__inner">
+    <a class="mk-appbar__brand" href="index.html#overview">
+      <span class="mk-appbar__mark mk-appbar__mark--icon" aria-hidden="true"><img src="images/logo-mark.svg" alt="" width="36" height="36" draggable="false"></span>
+      <span>MkuaiUI</span>
+    </a>
+    <nav class="mk-appbar__nav" aria-label="主导航">
+      <ul class="mk-nav">
+        <li><a href="index.html#overview">概览</a></li>
+        <li><a href="index.html#design">设计原则</a></li>
+        <li><a href="index.html#start">接入</a></li>
+        <li><a href="index.html#docs/quickstart">文档</a></li>
+      </ul>
+    </nav>
+    <div class="mk-appbar__end">
+      <button class="mk-btn mk-btn--ghost mk-btn--sm" type="button" data-mk-theme-toggle aria-pressed="false">切换主题</button>
+      <a class="mk-btn mk-btn--primary mk-btn--sm" href="index.html#docs/quickstart">开始使用</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="nf-scene-section" aria-labelledby="nf-title">
+    <span class="nf-sun" aria-hidden="true"></span>
+    <span class="nf-cloud nf-cloud--1" aria-hidden="true"></span>
+    <span class="nf-cloud nf-cloud--2" aria-hidden="true"></span>
+    <div class="nf-inner">
+      <p class="mk-eyebrow">页面未找到</p>
+      <h1 class="nf-code" id="nf-title">4<span>0</span>4</h1>
+      <p class="mk-lead">请求的地址不在当前站点内。检查路径是否完整，或返回主页继续浏览组件文档；也可以在下方的洞穴挖掘中采集一组方块。</p>
+      <div class="nf-actions">
+        <a class="mk-btn mk-btn--primary" href="index.html#overview">返回主页</a>
+        <a class="mk-btn mk-btn--secondary" href="index.html#docs/quickstart">浏览文档</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="nf-game-wrap">
+    <section class="nf-game" aria-labelledby="nf-game-title">
+      <div class="nf-game-head">
+        <span class="nf-game-title" id="nf-game-title">洞穴挖掘 <span class="nf-rank" id="nf-rank">木镐</span></span>
+        <span class="nf-hud">
+          <span class="nf-meter">时间 <b id="nf-time">30</b>s</span>
+          <span class="nf-meter">得分 <b id="nf-score">0</b></span>
+          <span class="nf-meter">最高 <b id="nf-best">0</b></span>
+        </span>
+      </div>
+
+      <div class="nf-board-stage">
+        <div class="nf-board" id="nf-board" role="grid" aria-label="矿洞方块棋盘"></div>
+        <div class="nf-overlay" id="nf-overlay">
+          <div class="nf-overlay__panel">
+            <strong id="nf-overlay-title">洞穴挖掘</strong>
+            <p id="nf-overlay-text">三十秒内挖取尽可能多的方块，钻石分值最高。</p>
+            <button class="mk-btn mk-btn--primary mk-btn--sm" type="button" id="nf-start">开始挖掘</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="nf-game-foot">
+        <button class="mk-btn mk-btn--secondary mk-btn--sm" type="button" id="nf-reset">重新开始</button>
+        <span class="nf-status" id="nf-status" role="status">等待开始</span>
+      </div>
+
+      <p class="nf-hint">点击或触摸方块进行挖掘；泥土与圆石常见，煤矿、铁矿、金矿依次增值，钻石最为稀有。</p>
+    </section>
+  </div>
+</main>
+
+<footer class="mk-site-footer">
+  <div class="mk-site-footer__inner">
+    <div class="mk-site-footer__brand">
+      <span class="mk-appbar__mark mk-appbar__mark--icon" aria-hidden="true"><img src="images/logo-mark.svg" alt="" width="36" height="36" draggable="false"></span>
+      <span>MkuaiUI</span>
+      <span class="mk-hint">像素风网页组件库 · 版本 {{version}}</span>
+      <ul class="mk-site-footer__links">
+        <li><a href="https://github.com/Shaneel-code/MkuaiUI" target="_blank" rel="noopener"><span class="mk-ico mk-ico--external-link" aria-hidden="true"></span>GitHub 仓库</a></li>
+        <li><a href="https://raw.githubusercontent.com/Shaneel-code/MkuaiUI/refs/heads/main/LICENSE" target="_blank" rel="noopener"><span class="mk-ico mk-ico--external-link" aria-hidden="true"></span>MIT 许可证</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>开发指南</h3>
+      <ul>
+        <li><a href="index.html#docs/quickstart">快速开始</a></li>
+        <li><a href="index.html#docs/install">安装使用</a></li>
+        <li><a href="index.html#docs/faq">常见问题</a></li>
+        <li><a href="index.html#docs/toolchain">构建与工具链</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>样式规范</h3>
+      <ul>
+        <li><a href="index.html#docs/tokens">设计令牌</a></li>
+        <li><a href="index.html#docs/typography">文章排版</a></li>
+        <li><a href="index.html#docs/dark-mode">深色模式</a></li>
+        <li><a href="index.html#docs/icons">图标字体</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>组件与接口</h3>
+      <ul>
+        <li><a href="index.html#docs/button">Button 按钮</a></li>
+        <li><a href="index.html#docs/dialog-modal">Dialog 对话框</a></li>
+        <li><a href="index.html#docs/select">Select 下拉选择</a></li>
+        <li><a href="index.html#docs/js-api">脚本接口</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="mk-site-footer__bottom">
+    <span>© 2026 MkuaiUI。代码与文档以 MIT 许可发布。</span>
+    <span>字体以 SIL OFL 1.1 授权，许可文本随字体一同分发。</span>
+  </div>
+</footer>
+
+<script src="../src/scripts/mkui.js?v={{version}}" defer></script>
+<script>
+/* 404 彩蛋：洞穴挖掘。样式与脚本均内联于本页，不引入外部游戏资源。 */
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "mkui-404-miner-best";
+  var ROUND_SECONDS = 30;
+  var CELL_COUNT = 20;
+  var COMBO_WINDOW = 1500;
+
+  var BLOCK_DEFS = {
+    dirt:    { score: 1, weight: 28, label: "泥土", color: "#8a6a45", dot: "#745636", dots: [[4, 6], [10, 10], [7, 12]] },
+    stone:   { score: 2, weight: 26, label: "圆石", color: "#8f8f8f", dot: "#767676", dots: [[4, 5], [10, 9], [6, 12]] },
+    coal:    { score: 3, weight: 18, label: "煤矿", color: "#5c5c5c", dot: "#262626", dots: [[3, 4], [9, 7], [5, 11], [12, 12]] },
+    iron:    { score: 4, weight: 12, label: "铁矿", color: "#7d6f5a", dot: "#d9c9a3", dots: [[3, 4], [9, 6], [6, 10], [12, 11]] },
+    gold:    { score: 5, weight: 8,  label: "金矿", color: "#8a7438", dot: "#f2c14e", dots: [[3, 4], [9, 7], [5, 11], [12, 12]] },
+    diamond: { score: 10, weight: 6,  label: "钻石", color: "#3fbfb6", dot: "#9df0ea", dots: [[3, 4], [9, 6], [6, 10], [12, 11], [8, 3]] }
+  };
+
+  var boardEl = document.getElementById("nf-board");
+  var scoreEl = document.getElementById("nf-score");
+  var bestEl = document.getElementById("nf-best");
+  var timeEl = document.getElementById("nf-time");
+  var rankEl = document.getElementById("nf-rank");
+  var statusEl = document.getElementById("nf-status");
+  var overlayEl = document.getElementById("nf-overlay");
+  var overlayTitle = document.getElementById("nf-overlay-title");
+  var overlayText = document.getElementById("nf-overlay-text");
+  var startBtn = document.getElementById("nf-start");
+  var resetBtn = document.getElementById("nf-reset");
+
+  var state = "idle"; /* idle | running | over */
+  var score = 0;
+  var best = 0;
+  var combo = 0;
+  var lastHit = 0;
+  var timeLeft = ROUND_SECONDS;
+  var timer = 0;
+
+  try { best = Number(window.localStorage.getItem(STORAGE_KEY)) || 0; } catch (err) { best = 0; }
+  bestEl.textContent = String(best);
+
+  /* ---------- 像素方块绘制 ---------- */
+
+  function rect(x, y, w, h, fill) {
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + fill + '"/>';
+  }
+
+  function blockSvg(type) {
+    var def = BLOCK_DEFS[type];
+    var body = rect(0, 0, 16, 16, def.color);
+    def.dots.forEach(function (d) { body += rect(d[0], d[1], 2, 2, def.dot); });
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' + body + "</svg>";
+  }
+
+  function randomType() {
+    var keys = Object.keys(BLOCK_DEFS);
+    var total = keys.reduce(function (sum, k) { return sum + BLOCK_DEFS[k].weight; }, 0);
+    var roll = Math.random() * total;
+    for (var i = 0; i < keys.length; i += 1) {
+      var k = keys[i];
+      roll -= BLOCK_DEFS[k].weight;
+      if (roll <= 0) return k;
+    }
+    return "stone";
+  }
+
+  function fillBlock(el, type) {
+    var def = BLOCK_DEFS[type];
+    el.dataset.type = type;
+    el.classList.remove("nf-block--empty", "is-mining");
+    el.disabled = false;
+    el.innerHTML = blockSvg(type);
+    el.setAttribute("aria-label", def.label + "，" + def.score + " 分");
+  }
+
+  function emptyBlock(el) {
+    el.dataset.type = "";
+    el.classList.add("nf-block--empty");
+    el.innerHTML = "";
+    el.removeAttribute("aria-label");
+  }
+
+  function buildBoard() {
+    boardEl.innerHTML = "";
+    for (var i = 0; i < CELL_COUNT; i += 1) {
+      var cell = document.createElement("button");
+      cell.type = "button";
+      cell.className = "nf-block";
+      cell.addEventListener("pointerdown", function () { dig(this); });
+      boardEl.appendChild(cell);
+      fillBlock(cell, randomType());
+    }
+  }
+
+  /* ---------- 计分与段位 ---------- */
+
+  function rankOf(value) {
+    if (value >= 100) return "钻石镐";
+    if (value >= 60) return "铁镐";
+    if (value >= 30) return "石镐";
+    return "木镐";
+  }
+
+  function updateHud() {
+    scoreEl.textContent = String(score);
+    timeEl.textContent = String(timeLeft);
+    bestEl.textContent = String(Math.max(best, score));
+    rankEl.textContent = rankOf(score);
+  }
+
+  function setStatus(text, tone) {
+    statusEl.textContent = text;
+    statusEl.className = "nf-status" + (tone === "boom" ? " is-boom" : "");
+  }
+
+  /* ---------- 流程控制 ---------- */
+
+  function stopTimer() {
+    if (timer) { window.clearInterval(timer); timer = 0; }
+  }
+
+  function startRound() {
+    stopTimer();
+    score = 0;
+    combo = 0;
+    lastHit = 0;
+    timeLeft = ROUND_SECONDS;
+    state = "running";
+    overlayEl.hidden = true;
+    buildBoard();
+    updateHud();
+    setStatus("挖掘中", "");
+    timer = window.setInterval(function () {
+      timeLeft -= 1;
+      if (timeLeft <= 0) {
+        timeLeft = 0;
+        updateHud();
+        endRound();
+        return;
+      }
+      updateHud();
+    }, 1000);
+  }
+
+  function endRound() {
+    stopTimer();
+    state = "over";
+    if (score > best) {
+      best = score;
+      bestEl.textContent = String(best);
+      try { window.localStorage.setItem(STORAGE_KEY, String(best)); } catch (err) { /* 存储不可用时忽略 */ }
+    }
+    overlayTitle.textContent = "挖掘结束";
+    overlayText.textContent = "得分 " + score + " · 段位 " + rankOf(score) + " · 最高纪录 " + best;
+    startBtn.textContent = "再挖一次";
+    overlayEl.hidden = false;
+    setStatus("已结束 · 得分 " + score, "boom");
+  }
+
+  function dig(el) {
+    if (state !== "running") return;
+    var type = el.dataset.type;
+    if (!type || el.classList.contains("is-mining")) return;
+
+    var def = BLOCK_DEFS[type];
+    var now = Date.now();
+    combo = now - lastHit <= COMBO_WINDOW ? combo + 1 : 1;
+    lastHit = now;
+    score += def.score;
+
+    el.classList.add("is-mining");
+    el.disabled = true;
+    updateHud();
+
+    window.setTimeout(function () {
+      emptyBlock(el);
+      window.setTimeout(function () {
+        if (state === "running") fillBlock(el, randomType());
+      }, 220);
+    }, 180);
+  }
+
+  /* ---------- 输入绑定 ---------- */
+
+  startBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    startRound();
+  });
+
+  resetBtn.addEventListener("click", function () {
+    stopTimer();
+    state = "idle";
+    score = 0;
+    combo = 0;
+    timeLeft = ROUND_SECONDS;
+    buildBoard();
+    updateHud();
+    overlayTitle.textContent = "洞穴挖掘";
+    overlayText.textContent = "三十秒内挖取尽可能多的方块，钻石分值最高。";
+    startBtn.textContent = "开始挖掘";
+    overlayEl.hidden = false;
+    setStatus("等待开始", "");
+  });
+
+  buildBoard();
+  updateHud();
+})();
+</script>
+</body>
+</html>
